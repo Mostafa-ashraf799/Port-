@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>السبورة الإلكترونية</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: white;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .collapsible-toolbar {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .toolbar-header {
+            padding: 15px 20px;
+            background: #2575fc;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .toolbar-header h2 {
+            font-size: 1.3rem;
+        }
+        
+        .toggle-icon {
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .toolbar-content {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, padding 0.5s ease;
+        }
+        
+        .toolbar-content.expanded {
+            max-height: 500px;
+            padding: 20px;
+        }
+        
+        .tool-section {
+            margin-bottom: 15px;
+        }
+        
+        .tool-section h3 {
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f0f0f0;
+            color: #2575fc;
+            font-size: 1rem;
+        }
+        
+        .tool-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .tool-btn {
+            padding: 8px 12px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        
+        .tool-btn:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+        
+        .tool-btn.active {
+            background: #2575fc;
+            color: white;
+        }
+        
+        .color-option {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        
+        .color-option.active {
+            border-color: #333;
+            transform: scale(1.1);
+        }
+        
+        .size-option {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .size-option.active {
+            background: #2575fc;
+        }
+        
+        .whiteboard-container {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .whiteboard-header {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .whiteboard-title {
+            font-weight: bold;
+            color: #495057;
+        }
+        
+        .whiteboard-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            padding: 8px 15px;
+            background: #2575fc;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .action-btn:hover {
+            background: #1b65e0;
+            transform: translateY(-2px);
+        }
+        
+        .whiteboard {
+            flex: 1;
+            background: #f8f9fa;
+            position: relative;
+            overflow: hidden;
+            cursor: crosshair;
+            min-height: 500px;
+        }
+        
+        .whiteboard.touch-mode {
+            cursor: default;
+        }
+        
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        .text-input-container {
+            position: absolute;
+            display: none;
+            border: 2px dashed #2575fc;
+            padding: 5px;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 10;
+        }
+        
+        .text-input {
+            width: 200px;
+            height: 100px;
+            border: none;
+            outline: none;
+            font-size: 18px;
+            background: transparent;
+            resize: none;
+            font-family: Arial, sans-serif;
+        }
+        
+        .ruler-toggle {
+            background: #28a745 !important;
+        }
+        
+        .ruler-toggle.active {
+            background: #218838 !important;
+        }
+        
+        .touch-toggle {
+            background: #ffc107 !important;
+            color: #212529 !important;
+        }
+        
+        .touch-toggle.active {
+            background: #e0a800 !important;
+        }
+        
+        .boards-toggle {
+            background: #17a2b8 !important;
+            color: white !important;
+        }
+        
+        .boards-toggle.active {
+            background: #138496 !important;
+        }
+        
+        .ruler-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            display: none;
+        }
+        
+        .ruler-overlay.active {
+            display: block;
+        }
+        
+        .horizontal-lines, .vertical-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .horizontal-line, .vertical-line {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.1);
+        }
+        
+        .horizontal-line {
+            width: 100%;
+            height: 1px;
+            left: 0;
+        }
+        
+        .vertical-line {
+            width: 1px;
+            height: 100%;
+            top: 0;
+        }
+        
+        .mode-indicator {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            z-index: 5;
+            display: none;
+        }
+        
+        .boards-panel {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .boards-panel.active {
+            right: 0;
+        }
+        
+        .boards-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .boards-header h3 {
+            color: #2575fc;
+            margin: 0;
+        }
+        
+        .close-boards {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        
+        .boards-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .board-thumbnail {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .board-thumbnail:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .board-thumbnail.active {
+            border-color: #2575fc;
+        }
+        
+        .board-preview {
+            width: 100%;
+            height: 100px;
+            background: white;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        
+        .board-preview canvas {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .board-info {
+            text-align: center;
+        }
+        
+        .board-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .board-date {
+            font-size: 12px;
+            color: #6c757d;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+        
+        .overlay.active {
+            display: block;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: white;
+            padding: 15px;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .toolbar-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .tool-group {
+                justify-content: center;
+            }
+            
+            .boards-panel {
+                width: 100%;
+                right: -100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>السبورة الإلكترونية</h1>
+            <p class="subtitle">ارسم، اكتب، وشارك أفكارك على هذه السبورة التفاعلية</p>
+        </header>
+        
+        <div class="collapsible-toolbar">
+            <div class="toolbar-header" id="toolbar-toggle">
+                <h2>أدوات الرسم ▼</h2>
+                <span class="toggle-icon">−</span>
+            </div>
+            <div class="toolbar-content" id="toolbar-content">
+                <div class="tool-section">
+                    <h3>أدوات الرسم</h3>
+                    <div class="tool-group">
+                        <button class="tool-btn active" data-tool="pen">
+                            <span>قلم</span>
+                        </button>
+                        <button class="tool-btn" data-tool="eraser">
+                            <span>ممحاة</span>
+                        </button>
+                        <button class="tool-btn" data-tool="text">
+                            <span>نص</span>
+                        </button>
+                        <button class="tool-btn" data-tool="line">
+                            <span>خط</span>
+                        </button>
+                        <button class="tool-btn" data-tool="rectangle">
+                            <span>مستطيل</span>
+                        </button>
+                        <button class="tool-btn" data-tool="circle">
+                            <span>دائرة</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="tool-section">
+                    <h3>الألوان</h3>
+                    <div class="tool-group">
+                        <div class="color-option active" style="background-color: #000000;" data-color="#000000"></div>
+                        <div class="color-option" style="background-color: #ff0000;" data-color="#ff0000"></div>
+                        <div class="color-option" style="background-color: #0000ff;" data-color="#0000ff"></div>
+                        <div class="color-option" style="background-color: #008000;" data-color="#008000"></div>
+                        <div class="color-option" style="background-color: #ffff00;" data-color="#ffff00"></div>
+                        <div class="color-option" style="background-color: #ff00ff;" data-color="#ff00ff"></div>
+                        <div class="color-option" style="background-color: #ffffff; border: 1px solid #ccc;" data-color="#ffffff"></div>
+                    </div>
+                </div>
+                
+                <div class="tool-section">
+                    <h3>سمك الخط</h3>
+                    <div class="tool-group">
+                        <div class="size-option active" data-size="2">2</div>
+                        <div class="size-option" data-size="5">5</div>
+                        <div class="size-option" data-size="10">10</div>
+                        <div class="size-option" data-size="15">15</div>
+                        <div class="size-option" data-size="20">20</div>
+                    </div>
+                </div>
+                
+                <div class="tool-section">
+                    <h3>الإجراءات</h3>
+                    <div class="tool-group">
+                        <button class="tool-btn" id="clear-btn">
+                            <span>مسح الكل</span>
+                        </button>
+                        <button class="tool-btn" id="undo-btn">
+                            <span>تراجع</span>
+                        </button>
+                        <button class="tool-btn" id="redo-btn">
+                            <span>إعادة</span>
+                        </button>
+                        <button class="tool-btn" id="save-btn">
+                            <span>حفظ</span>
+                        </button>
+                        <button class="tool-btn ruler-toggle" id="ruler-toggle">
+                            <span>مسطرة</span>
+                        </button>
+                        <button class="tool-btn touch-toggle" id="touch-toggle">
+                            <span>وضع اللمس</span>
+                        </button>
+                        <button class="tool-btn boards-toggle" id="boards-toggle">
+                            <span>السبورات</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="whiteboard-container">
+            <div class="whiteboard-header">
+                <div class="whiteboard-title">السبورة الرئيسية</div>
+                <div class="whiteboard-actions">
+                    <button class="action-btn" id="new-board-btn">سبورة جديدة</button>
+                </div>
+            </div>
+            <div class="whiteboard" id="whiteboard">
+                <div class="mode-indicator" id="mode-indicator">وضع اللمس</div>
+                <canvas id="canvas"></canvas>
+                <div class="ruler-overlay" id="ruler-overlay">
+                    <div class="horizontal-lines" id="horizontal-lines"></div>
+                    <div class="vertical-lines" id="vertical-lines"></div>
+                </div>
+                <div class="text-input-container" id="text-input-container">
+                    <textarea class="text-input" id="text-input" placeholder="اكتب نصك هنا..."></textarea>
+                </div>
+            </div>
+        </div>
+        
+        <!-- لوحة السبورات المحفوظة -->
+        <div class="overlay" id="boards-overlay"></div>
+        <div class="boards-panel" id="boards-panel">
+            <div class="boards-header">
+                <h3>السبورات المحفوظة</h3>
+                <button class="close-boards" id="close-boards">✕</button>
+            </div>
+            <div class="boards-list" id="boards-list">
+                <!-- سيتم إضافة السبورات المحفوظة هنا -->
+            </div>
+        </div>
+        
+        <footer>
+            <p>السبورة الإلكترونية - يمكنك الرسم والكتابة بحرية</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            const whiteboard = document.getElementById('whiteboard');
+            const textInputContainer = document.getElementById('text-input-container');
+            const textInput = document.getElementById('text-input');
+            const toolbarToggle = document.getElementById('toolbar-toggle');
+            const toolbarContent = document.getElementById('toolbar-content');
+            const toggleIcon = toolbarToggle.querySelector('.toggle-icon');
+            const rulerToggle = document.getElementById('ruler-toggle');
+            const rulerOverlay = document.getElementById('ruler-overlay');
+            const horizontalLines = document.getElementById('horizontal-lines');
+            const verticalLines = document.getElementById('vertical-lines');
+            const touchToggle = document.getElementById('touch-toggle');
+            const modeIndicator = document.getElementById('mode-indicator');
+            const boardsToggle = document.getElementById('boards-toggle');
+            const boardsPanel = document.getElementById('boards-panel');
+            const boardsOverlay = document.getElementById('boards-overlay');
+            const closeBoards = document.getElementById('close-boards');
+            const boardsList = document.getElementById('boards-list');
+            const newBoardBtn = document.getElementById('new-board-btn');
+            
+            // تخزين السبورات
+            let boards = [];
+            let currentBoardIndex = 0;
+            
+            // تحميل السبورات من التخزين المحلي
+            function loadBoards() {
+                const savedBoards = localStorage.getItem('whiteboards');
+                if (savedBoards) {
+                    boards = JSON.parse(savedBoards);
+                    if (boards.length > 0) {
+                        currentBoardIndex = boards.length - 1;
+                        loadBoard(currentBoardIndex);
+                    } else {
+                        createNewBoard();
+                    }
+                } else {
+                    createNewBoard();
+                }
+                updateBoardsList();
+            }
+            
+            // حفظ السبورات في التخزين المحلي
+            function saveBoards() {
+                localStorage.setItem('whiteboards', JSON.stringify(boards));
+            }
+            
+            // إنشاء سبورة جديدة
+            function createNewBoard() {
+                const newBoard = {
+                    id: Date.now(),
+                    name: `سبورة ${boards.length + 1}`,
+                    date: new Date().toLocaleString('ar-EG'),
+                    shapes: [],
+                    history: [],
+                    historyIndex: -1
+                };
+                
+                boards.push(newBoard);
+                currentBoardIndex = boards.length - 1;
+                saveBoards();
+                updateBoardsList();
+                return newBoard;
+            }
+            
+            // تحميل سبورة محددة
+            function loadBoard(index) {
+                if (index >= 0 && index < boards.length) {
+                    currentBoardIndex = index;
+                    const board = boards[index];
+                    
+                    // تحديث حالة التطبيق
+                    state.shapes = JSON.parse(JSON.stringify(board.shapes));
+                    state.history = JSON.parse(JSON.stringify(board.history));
+                    state.historyIndex = board.historyIndex;
+                    
+                    // إعادة الرسم
+                    redrawCanvas();
+                    
+                    // تحديث العنوان
+                    document.querySelector('.whiteboard-title').textContent = board.name;
+                    
+                    // تحديث القائمة
+                    updateBoardsList();
+                }
+            }
+            
+            // حفظ السبورة الحالية
+            function saveCurrentBoard() {
+                if (currentBoardIndex >= 0 && currentBoardIndex < boards.length) {
+                    boards[currentBoardIndex].shapes = JSON.parse(JSON.stringify(state.shapes));
+                    boards[currentBoardIndex].history = JSON.parse(JSON.stringify(state.history));
+                    boards[currentBoardIndex].historyIndex = state.historyIndex;
+                    saveBoards();
+                    updateBoardsList();
+                }
+            }
+            
+            // تحديث قائمة السبورات
+            function updateBoardsList() {
+                boardsList.innerHTML = '';
+                
+                boards.forEach((board, index) => {
+                    const boardElement = document.createElement('div');
+                    boardElement.className = `board-thumbnail ${index === currentBoardIndex ? 'active' : ''}`;
+                    boardElement.innerHTML = `
+                        <div class="board-preview" id="preview-${board.id}"></div>
+                        <div class="board-info">
+                            <div class="board-name">${board.name}</div>
+                            <div class="board-date">${board.date}</div>
+                        </div>
+                    `;
+                    
+                    boardElement.addEventListener('click', () => {
+                        saveCurrentBoard();
+                        loadBoard(index);
+                        closeBoardsPanel();
+                    });
+                    
+                    boardsList.appendChild(boardElement);
+                    
+                    // إنشاء معاينة للسبورة
+                    createBoardPreview(board, `preview-${board.id}`);
+                });
+            }
+            
+            // إنشاء معاينة للسبورة
+            function createBoardPreview(board, previewId) {
+                const previewElement = document.getElementById(previewId);
+                const previewCanvas = document.createElement('canvas');
+                const previewCtx = previewCanvas.getContext('2d');
+                
+                previewCanvas.width = 150;
+                previewCanvas.height = 100;
+                
+                // تعيين خلفية بيضاء
+                previewCtx.fillStyle = '#ffffff';
+                previewCtx.fillRect(0, 0, previewCanvas.width, previewCanvas.height);
+                
+                // رسم الأشكال المصغرة
+                board.shapes.forEach(shape => {
+                    drawShapePreview(previewCtx, shape, previewCanvas.width, previewCanvas.height);
+                });
+                
+                previewElement.appendChild(previewCanvas);
+            }
+            
+            // رسم شكل مصغر للمعاينة
+            function drawShapePreview(ctx, shape, width, height) {
+                ctx.strokeStyle = shape.color;
+                ctx.fillStyle = shape.color;
+                ctx.lineWidth = Math.max(1, shape.size / 3);
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                
+                if (shape.tool === 'pen') {
+                    ctx.beginPath();
+                    if (shape.points && shape.points.length > 0) {
+                        // حساب عامل التحجيم
+                        const scaleX = width / canvas.width;
+                        const scaleY = height / canvas.height;
+                        
+                        ctx.moveTo(shape.points[0].x * scaleX, shape.points[0].y * scaleY);
+                        for (let i = 1; i < shape.points.length; i++) {
+                            ctx.lineTo(shape.points[i].x * scaleX, shape.points[i].y * scaleY);
+                        }
+                        ctx.stroke();
+                    }
+                }
+                // يمكن إضافة أنواع الأشكال الأخرى هنا
+            }
+            
+            // فتح وإغلاق لوحة السبورات
+            function openBoardsPanel() {
+                boardsPanel.classList.add('active');
+                boardsOverlay.classList.add('active');
+            }
+            
+            function closeBoardsPanel() {
+                boardsPanel.classList.remove('active');
+                boardsOverlay.classList.remove('active');
+            }
+            
+            boardsToggle.addEventListener('click', openBoardsPanel);
+            closeBoards.addEventListener('click', closeBoardsPanel);
+            boardsOverlay.addEventListener('click', closeBoardsPanel);
+            
+            // تبديل الشريط العلوي
+            toolbarToggle.addEventListener('click', function() {
+                toolbarContent.classList.toggle('expanded');
+                toggleIcon.textContent = toolbarContent.classList.contains('expanded') ? '−' : '▼';
+            });
+            
+            // حالة التطبيق
+            let state = {
+                tool: 'pen',
+                color: '#000000',
+                size: 2,
+                isDrawing: false,
+                lastX: 0,
+                lastY: 0,
+                shapes: [],
+                currentShape: null,
+                history: [],
+                historyIndex: -1,
+                rulerEnabled: false,
+                touchMode: false
+            };
+            
+            // تحميل السبورات عند البدء
+            loadBoards();
+            
+            // ضبط حجم Canvas
+            function resizeCanvas() {
+                const rect = whiteboard.getBoundingClientRect();
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+                
+                // تعيين خلفية بيضاء
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // إنشاء خطوط المسطرة إذا كانت مفعلة
+                createRulerLines();
+                
+                redrawCanvas();
+            }
+            
+            // إنشاء خطوط المسطرة
+            function createRulerLines() {
+                // مسح الخطوط القديمة
+                horizontalLines.innerHTML = '';
+                verticalLines.innerHTML = '';
+                
+                if (!state.rulerEnabled) return;
+                
+                const rect = whiteboard.getBoundingClientRect();
+                const width = rect.width;
+                const height = rect.height;
+                
+                // إنشاء الخطوط الأفقية (كل 20 بكسل)
+                for (let y = 20; y < height; y += 20) {
+                    const line = document.createElement('div');
+                    line.className = 'horizontal-line';
+                    line.style.top = y + 'px';
+                    horizontalLines.appendChild(line);
+                }
+                
+                // إنشاء الخطوط العمودية (كل 20 بكسل)
+                for (let x = 20; x < width; x += 20) {
+                    const line = document.createElement('div');
+                    line.className = 'vertical-line';
+                    line.style.left = x + 'px';
+                    verticalLines.appendChild(line);
+                }
+            }
+            
+            // تبديل وضع المسطرة
+            rulerToggle.addEventListener('click', function() {
+                state.rulerEnabled = !state.rulerEnabled;
+                
+                if (state.rulerEnabled) {
+                    rulerToggle.classList.add('active');
+                    rulerOverlay.classList.add('active');
+                    createRulerLines();
+                } else {
+                    rulerToggle.classList.remove('active');
+                    rulerOverlay.classList.remove('active');
+                }
+                
+                redrawCanvas();
+            });
+            
+            // تبديل وضع اللمس
+            touchToggle.addEventListener('click', function() {
+                state.touchMode = !state.touchMode;
+                
+                if (state.touchMode) {
+                    touchToggle.classList.add('active');
+                    whiteboard.classList.add('touch-mode');
+                    modeIndicator.style.display = 'block';
+                    modeIndicator.textContent = 'وضع اللمس - اضغط مرة أخرى للعودة للرسم';
+                    
+                    // إخفاء مؤشر الرسم
+                    canvas.style.cursor = 'default';
+                    
+                    // إخفاء مربع النص إذا كان مفتوحًا
+                    hideTextInput();
+                } else {
+                    touchToggle.classList.remove('active');
+                    whiteboard.classList.remove('touch-mode');
+                    modeIndicator.style.display = 'none';
+                    
+                    // إعادة مؤشر الرسم
+                    canvas.style.cursor = 'crosshair';
+                }
+            });
+            
+            // إنشاء سبورة جديدة
+            newBoardBtn.addEventListener('click', function() {
+                if (confirm('هل تريد إنشاء سبورة جديدة؟ سيتم حفظ السبورة الحالية.')) {
+                    saveCurrentBoard();
+                    createNewBoard();
+                    redrawCanvas();
+                }
+            });
+            
+            // إعادة الرسم
+            function redrawCanvas() {
+                // مسح Canvas
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // إعادة رسم جميع الأشكال
+                state.shapes.forEach(shape => {
+                    drawShape(shape);
+                });
+                
+                // رسم الشكل الحالي إذا كان موجودًا
+                if (state.currentShape) {
+                    drawShape(state.currentShape);
+                }
+            }
+            
+            // رسم شكل معين
+            function drawShape(shape) {
+                ctx.strokeStyle = shape.color;
+                ctx.fillStyle = shape.color;
+                ctx.lineWidth = shape.size;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                
+                if (shape.tool === 'pen') {
+                    ctx.beginPath();
+                    ctx.moveTo(shape.points[0].x, shape.points[0].y);
+                    for (let i = 1; i < shape.points.length; i++) {
+                        ctx.lineTo(shape.points[i].x, shape.points[i].y);
+                    }
+                    ctx.stroke();
+                } 
+                else if (shape.tool === 'eraser') {
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.moveTo(shape.points[0].x, shape.points[0].y);
+                    for (let i = 1; i < shape.points.length; i++) {
+                        ctx.lineTo(shape.points[i].x, shape.points[i].y);
+                    }
+                    ctx.stroke();
+                }
+                else if (shape.tool === 'line') {
+                    ctx.beginPath();
+                    ctx.moveTo(shape.startX, shape.startY);
+                    ctx.lineTo(shape.endX, shape.endY);
+                    ctx.stroke();
+                }
+                else if (shape.tool === 'rectangle') {
+                    ctx.beginPath();
+                    const width = shape.endX - shape.startX;
+                    const height = shape.endY - shape.startY;
+                    ctx.rect(shape.startX, shape.startY, width, height);
+                    ctx.stroke();
+                }
+                else if (shape.tool === 'circle') {
+                    ctx.beginPath();
+                    const radius = Math.sqrt(
+                        Math.pow(shape.endX - shape.startX, 2) + 
+                        Math.pow(shape.endY - shape.startY, 2)
+                    );
+                    ctx.arc(shape.startX, shape.startY, radius, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                else if (shape.tool === 'text') {
+                    ctx.font = `${shape.size * 4}px Arial`;
+                    ctx.fillText(shape.text, shape.x, shape.y);
+                }
+            }
+            
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+            
+            // أدوات الرسم
+            const toolButtons = document.querySelectorAll('[data-tool]');
+            toolButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    toolButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    state.tool = this.getAttribute('data-tool');
+                    
+                    // إخفاء مربع النص إذا لم تكن الأداة نص
+                    if (state.tool !== 'text') {
+                        hideTextInput();
+                    }
+                });
+            });
+            
+            // الألوان
+            const colorOptions = document.querySelectorAll('.color-option');
+            colorOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    colorOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    state.color = this.getAttribute('data-color');
+                });
+            });
+            
+            // أحجام الخط
+            const sizeOptions = document.querySelectorAll('.size-option');
+            sizeOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    sizeOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    state.size = parseInt(this.getAttribute('data-size'));
+                });
+            });
+            
+            // أحداث Canvas
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+            
+            // أحداث اللمس للأجهزة المحمولة
+            canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
+            canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+            canvas.addEventListener('touchend', stopDrawing);
+            
+            function handleTouchStart(e) {
+                if (state.touchMode) {
+                    e.preventDefault();
+                    return;
+                }
+                
+                e.preventDefault();
+                const touch = e.touches[0];
+                const mouseEvent = new MouseEvent('mousedown', {
+                    clientX: touch.clientX,
+                    clientY: touch.clientY
+                });
+                canvas.dispatchEvent(mouseEvent);
+            }
+            
+            function handleTouchMove(e) {
+                if (state.touchMode) {
+                    e.preventDefault();
+                    return;
+                }
+                
+                e.preventDefault();
+                const touch = e.touches[0];
+                const mouseEvent = new MouseEvent('mousemove', {
+                    clientX: touch.clientX,
+                    clientY: touch.clientY
+                });
+                canvas.dispatchEvent(mouseEvent);
+            }
+            
+            function getCanvasCoordinates(e) {
+                const rect = canvas.getBoundingClientRect();
+                let clientX, clientY;
+                
+                if (e.type.includes('touch')) {
+                    clientX = e.touches[0].clientX;
+                    clientY = e.touches[0].clientY;
+                } else {
+                    clientX = e.clientX;
+                    clientY = e.clientY;
+                }
+                
+                return {
+                    x: clientX - rect.left,
+                    y: clientY - rect.top
+                };
+            }
+            
+            function startDrawing(e) {
+                // إذا كان وضع اللمس مفعل، لا ترسم
+                if (state.touchMode) {
+                    e.preventDefault();
+                    return;
+                }
+                
+                if (state.tool === 'text') {
+                    showTextInput(e);
+                    return;
+                }
+                
+                state.isDrawing = true;
+                const coords = getCanvasCoordinates(e);
+                [state.lastX, state.lastY] = [coords.x, coords.y];
+                
+                // بدء شكل جديد
+                if (state.tool === 'pen' || state.tool === 'eraser') {
+                    state.currentShape = {
+                        tool: state.tool,
+                        color: state.tool === 'eraser' ? '#ffffff' : state.color,
+                        size: state.size,
+                        points: [{x: state.lastX, y: state.lastY}]
+                    };
+                } else {
+                    state.currentShape = {
+                        tool: state.tool,
+                        color: state.color,
+                        size: state.size,
+                        startX: state.lastX,
+                        startY: state.lastY,
+                        endX: state.lastX,
+                        endY: state.lastY
+                    };
+                }
+            }
+            
+            function draw(e) {
+                // إذا كان وضع اللمس مفعل، لا ترسم
+                if (state.touchMode) {
+                    e.preventDefault();
+                    return;
+                }
+                
+                if (!state.isDrawing || !state.currentShape) return;
+                
+                const coords = getCanvasCoordinates(e);
+                const currentX = coords.x;
+                const currentY = coords.y;
+                
+                if (state.tool === 'pen' || state.tool === 'eraser') {
+                    // الرسم الحر
+                    state.currentShape.points.push({x: currentX, y: currentY});
+                } else {
+                    // تحديث نهاية الشكل
+                    state.currentShape.endX = currentX;
+                    state.currentShape.endY = currentY;
+                }
+                
+                redrawCanvas();
+                [state.lastX, state.lastY] = [currentX, currentY];
+            }
+            
+            function stopDrawing() {
+                if (!state.isDrawing) return;
+                
+                state.isDrawing = false;
+                
+                // حفظ الشكل في التاريخ
+                if (state.currentShape) {
+                    saveToHistory();
+                    state.currentShape = null;
+                    saveCurrentBoard(); // حفظ تلقائي بعد الرسم
+                }
+            }
+            
+            function showTextInput(e) {
+                // إذا كان وضع اللمس مفعل، لا تظهر مربع النص
+                if (state.touchMode) {
+                    e.preventDefault();
+                    return;
+                }
+                
+                const coords = getCanvasCoordinates(e);
+                textInputContainer.style.display = 'block';
+                textInputContainer.style.left = (coords.x - 100) + 'px';
+                textInputContainer.style.top = (coords.y - 50) + 'px';
+                textInput.value = '';
+                textInput.focus();
+            }
+            
+            function hideTextInput() {
+                textInputContainer.style.display = 'none';
+                textInput.value = '';
+            }
+            
+            textInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    addTextToCanvas();
+                } else if (e.key === 'Escape') {
+                    hideTextInput();
+                }
+            });
+            
+            textInput.addEventListener('blur', function() {
+                if (textInput.value.trim() !== '') {
+                    addTextToCanvas();
+                } else {
+                    hideTextInput();
+                }
+            });
+            
+            function addTextToCanvas() {
+                if (textInput.value.trim() === '') {
+                    hideTextInput();
+                    return;
+                }
+                
+                const rect = textInputContainer.getBoundingClientRect();
+                const canvasRect = canvas.getBoundingClientRect();
+                
+                const textShape = {
+                    tool: 'text',
+                    color: state.color,
+                    size: state.size,
+                    text: textInput.value,
+                    x: rect.left - canvasRect.left + 5,
+                    y: rect.top - canvasRect.top + 20
+                };
+                
+                state.shapes.push(textShape);
+                saveToHistory();
+                redrawCanvas();
+                saveCurrentBoard(); // حفظ تلقائي بعد إضافة النص
+                hideTextInput();
+            }
+            
+            function saveToHistory() {
+                // إزالة أي إجراءات بعد الفهرس الحالي
+                state.history = state.history.slice(0, state.historyIndex + 1);
+                
+                // حفظ الحالة الحالية
+                state.history.push(JSON.parse(JSON.stringify(state.shapes)));
+                state.historyIndex++;
+                
+                // إضافة الشكل الحالي إلى الأشكال
+                if (state.currentShape) {
+                    state.shapes.push(state.currentShape);
+                }
+            }
+            
+            // الأزرار
+            document.getElementById('clear-btn').addEventListener('click', function() {
+                if (confirm('هل تريد مسح السبورة بالكامل؟')) {
+                    state.shapes = [];
+                    state.history = [];
+                    state.historyIndex = -1;
+                    redrawCanvas();
+                    saveCurrentBoard(); // حفظ بعد المسح
+                }
+            });
+            
+            document.getElementById('undo-btn').addEventListener('click', function() {
+                if (state.historyIndex > 0) {
+                    state.historyIndex--;
+                    state.shapes = JSON.parse(JSON.stringify(state.history[state.historyIndex]));
+                    redrawCanvas();
+                    saveCurrentBoard(); // حفظ بعد التراجع
+                }
+            });
+            
+            document.getElementById('redo-btn').addEventListener('click', function() {
+                if (state.historyIndex < state.history.length - 1) {
+                    state.historyIndex++;
+                    state.shapes = JSON.parse(JSON.stringify(state.history[state.historyIndex]));
+                    redrawCanvas();
+                    saveCurrentBoard(); // حفظ بعد الإعادة
+                }
+            });
+            
+            document.getElementById('save-btn').addEventListener('click', function() {
+                const link = document.createElement('a');
+                link.download = 'السبورة.png';
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        });
+    </script>
+</body>
+</html>
